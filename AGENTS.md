@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Detection rules (missing, duplicate, clean) live only in `src/lib/quality.ts` as pure functions; screens call `analyze()` and never count on their own. Why: one tested source for every count. Tests: `src/test/quality.test.ts`.
+- Datasets live in the browser via the context store in `src/store/datasets.tsx` (localStorage, per-dataset undo stack); change data only through `mutate()`. Why: the owner chose browser-only storage with no sign-in, and Undo depends on it.
+- Workspace filter and search are URL search params on `/datasets/$id`. Why: views stay shareable and survive reloads.

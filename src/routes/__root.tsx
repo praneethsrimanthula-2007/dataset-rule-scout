@@ -8,10 +8,14 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
+import { DatasetProvider } from "@/store/datasets";
 
 function NotFoundComponent() {
   return (
@@ -81,21 +85,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "DataCheck — Data Quality Checker" },
+      {
+        name: "description",
+        content: "Find missing and duplicate values in any dataset, with accurate counts.",
+      },
+      { property: "og:title", content: "DataCheck — Data Quality Checker" },
+      {
+        property: "og:description",
+        content: "Find missing and duplicate values in any dataset, with accurate counts.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -124,7 +138,23 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <DatasetProvider>
+        <SidebarProvider style={{ "--sidebar-width": "13rem" } as CSSProperties}>
+          <div className="flex min-h-screen w-full">
+            <AppSidebar />
+            <SidebarInset className="min-w-0 bg-background">
+              <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b bg-card px-3">
+                <SidebarTrigger aria-label="Toggle sidebar" />
+                <span className="text-sm font-semibold md:hidden">DataCheck</span>
+              </header>
+              <div className="min-w-0 flex-1">
+                <Outlet />
+              </div>
+            </SidebarInset>
+          </div>
+        </SidebarProvider>
+        <Toaster position="bottom-center" />
+      </DatasetProvider>
     </QueryClientProvider>
   );
 }
